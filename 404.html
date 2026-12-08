@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/webp" href="./images/logo-dc.webp" />
+    <link rel="icon" type="image/webp" href="/images/logo-dc.webp" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#180408" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,9 +13,25 @@
     <meta name="description" content="Daylene Costa é mentora executiva, palestrante e especialista com mais de 11 anos de mercado financeiro. Mentoria Alma de Líder, Método Neurofinanças e Palestras Corporativas." />
     <meta name="keywords" content="Daylene Costa, Day Costa, Mentoria de Liderança, Neurofinanças, Finanças Comportamentais, Palestrante Financeira, Alma de Líder, Conexão Mulher, Treinamento Corporativo" />
     <meta name="author" content="Daylene Costa" />
+    <link rel="canonical" href="https://daylenecosta.com/" />
+
+    <!-- Prévia ao compartilhar no WhatsApp, Instagram, LinkedIn -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Daylene Costa" />
+    <meta property="og:url" content="https://daylenecosta.com/" />
+    <meta property="og:title" content="Daylene Costa | Mentoria em Liderança & Finanças Comportamentais" />
+    <meta property="og:description" content="Mentoria executiva Alma de Líder, Método Neurofinanças e palestras corporativas com mais de 11 anos de mercado financeiro." />
+    <meta property="og:image" content="https://daylenecosta.com/images/og-daylene-costa.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Daylene Costa: mentoria executiva, palestras e neurofinanças" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://daylenecosta.com/images/og-daylene-costa.jpg" />
+    <link rel="apple-touch-icon" href="/images/logo-dc.webp" />
 
     <!-- Performance Preloads -->
-    <link rel="preload" as="image" href="./images/foto-day.webp" type="image/webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/images/foto-day.webp" type="image/webp" fetchpriority="high" />
 
     <!-- Google Fonts Fast & Reliable Loading for iOS / Safari -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,6 +40,8 @@
 
     <!-- Meta Pixel Code -->
     <script>
+      // Não rastreia a área privada de ferramentas
+      if (!/^\/(ferramentas|consultoria|clinica-estetica|precificador|crm)(\/|$)/i.test(location.pathname)) {
       !function(f,b,e,v,n,t,s)
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
       n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -34,10 +52,13 @@
       'https://connect.facebook.net/en_US/fbevents.js');
       fbq('init', '2268436707249698');
       fbq('track', 'PageView');
+      }
     </script>
     <!-- End Meta Pixel Code -->
-    <script type="module" crossorigin src="./assets/index-BkoW30fK.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Btf-8C30.css">
+    <script type="module" crossorigin src="/assets/index-Cv_DT2b2.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-react-BKAU4_Xz.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-icons-BBXqaFSs.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-Dm6oGSWK.css">
   </head>
   <body class="bg-[#180408] text-white antialiased selection:bg-[#dcbb9d] selection:text-[#520012] font-sans">
     <!-- Meta Pixel Noscript Fallback -->
