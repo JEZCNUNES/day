@@ -2,6 +2,7 @@
   "name": "Ferramentas Day Costa",
   "short_name": "Day Costa",
   "lang": "pt-BR",
+  "id": "/ferramentas",
   "start_url": "/ferramentas",
   "scope": "/",
   "display": "standalone",
