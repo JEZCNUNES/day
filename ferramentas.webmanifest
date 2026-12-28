@@ -1,0 +1,14 @@
+{
+  "name": "Ferramentas Day Costa",
+  "short_name": "Day Costa",
+  "lang": "pt-BR",
+  "start_url": "/ferramentas",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#520012",
+  "theme_color": "#520012",
+  "icons": [
+    { "src": "/images/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/images/icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
