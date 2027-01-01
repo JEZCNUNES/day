@@ -1,0 +1,14 @@
+.git
+.assetsignore
+wrangler.jsonc
+servidor
+src
+scratch
+public
+node_modules
+*.zip
+*.md
+package.json
+package-lock.json
+CNAME
+.wrangler
