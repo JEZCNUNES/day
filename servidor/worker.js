@@ -1910,25 +1910,46 @@ async function enviarLink(env, db, email, nome, convite) {
   const oi = `Ol\xE1${nome ? `, ${escapa(nome.split(" ")[0])}` : ""}!`;
   const txt = convite ? "Seu acesso \xE0s ferramentas da Day Costa est\xE1 liberado. Crie a sua senha para entrar." : "Recebemos um pedido para criar uma nova senha nas ferramentas da Day Costa.";
   const fim = convite ? "O link vale por 3 dias e funciona uma vez." : "O link vale por 2 horas. Se n\xE3o foi voc\xEA, ignore este e-mail: sua senha continua a mesma.";
-  const html = `<div style="background:#f6f2ee;padding:28px 14px;font-family:Arial,sans-serif;color:#2b171b"><div style="max-width:460px;margin:auto;background:#fff;border-radius:18px;padding:30px 26px">
-<p style="margin:0 0 18px;font-size:14px;color:#8c1531;font-weight:bold">Day Costa</p><p style="font-size:20px;font-weight:bold;margin:0 0 10px">${oi}</p><p style="font-size:16px;line-height:1.5;margin:0 0 22px">${txt}</p>
-<p style="margin:0 0 22px"><a href="${link}" style="display:inline-block;background:#6a0a1e;color:#fff;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 24px;border-radius:12px">Criar minha senha</a></p>
-<p style="font-size:13px;line-height:1.5;color:#75605f;margin:0">${fim}</p></div></div>`;
-  const r = await fetch(env.RESEND_URL || "https://api.resend.com/emails", {
-    method: "POST",
-    headers: { authorization: `Bearer ${env.RESEND_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: env.REMETENTE || "Day Costa <acesso@daylenecosta.com>", to: [email], subject: convite ? "Seu acesso \xE0s ferramentas da Day Costa" : "Crie uma nova senha", html, text: `${oi}
+  const meio = `<p style="font-size:16px;line-height:1.5;margin:0 0 22px">${txt}</p>${botaoEmail(link, "Criar minha senha")}<p style="font-size:13px;line-height:1.5;color:#75605f;margin:0">${fim}</p>`;
+  await mandar(env, { to: [email], subject: convite ? "Seu acesso \xE0s ferramentas da Day Costa" : "Crie uma nova senha", html: moldura(oi, meio), text: `${oi}
 
 ${txt}
 
 ${link}
 
-${fim}` })
+${fim}` });
+}
+var botaoEmail = (link, nome) => `<p style="margin:0 0 22px"><a href="${link}" style="display:inline-block;background:#6a0a1e;color:#fff;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 24px;border-radius:12px">${nome}</a></p>`;
+var moldura = (oi, meio) => `<div style="background:#f6f2ee;padding:28px 14px;font-family:Arial,sans-serif;color:#2b171b"><div style="max-width:460px;margin:auto;background:#fff;border-radius:18px;padding:30px 26px">
+<p style="margin:0 0 18px;font-size:14px;color:#8c1531;font-weight:bold">Day Costa</p><p style="font-size:20px;font-weight:bold;margin:0 0 10px">${oi}</p>${meio}</div></div>`;
+async function mandar(env, msg) {
+  const r = await fetch(env.RESEND_URL || "https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: `Bearer ${env.RESEND_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ from: env.REMETENTE || "Day Costa <acesso@daylenecosta.com>", ...msg })
   });
   if (!r.ok) {
     console.error("resend", r.status, (await r.text()).slice(0, 300));
     throw new Erro("O e-mail n\xE3o foi enviado. Copie a mensagem e mande pelo WhatsApp.");
   }
+}
+function avisoHtml(texto) {
+  return texto.split(/\n\s*\n/).map((b) => {
+    let h = "", lista = [], frase = [];
+    const fecha = () => {
+      if (frase.length) h += `<p style="font-size:16px;line-height:1.5;margin:0 0 16px">${frase.join("<br>")}</p>`;
+      if (lista.length) h += `<ul style="font-size:16px;line-height:1.5;margin:0 0 16px;padding-left:20px">${lista.map((x) => `<li style="margin:0 0 6px">${x}</li>`).join("")}</ul>`;
+      lista = [];
+      frase = [];
+    };
+    for (const l of b.split("\n").map((x) => x.trim()).filter(Boolean)) {
+      const item = /^[-•]\s+/.test(l);
+      if (item ? frase.length : lista.length) fecha();
+      (item ? lista : frase).push(escapa(l.replace(/^[-•]\s+/, "")));
+    }
+    fecha();
+    return h;
+  }).join("");
 }
 var podeUsar = (a, tool) => !!a && a.active && (a.is_admin || a.tools.includes(tool));
 var soAdmin = (c, m = "Apenas administradoras podem alterar acessos.") => {
@@ -2251,6 +2272,47 @@ var RPC = {
     if (!await roda(c.db, "update acessos set active = ?, updated_at = ? where email = ?", p.p_active ? 1 : 0, agora(), e)) throw new Erro("Acesso n\xE3o encontrado.");
     await anota(c, e, p.p_active ? "reativou o acesso" : "pausou o acesso").run();
     return null;
+  },
+  support_notice: async (c, p) => {
+    soSuporte(c);
+    if (!c.env.RESEND_KEY) throw new Erro("O envio de e-mail ainda n\xE3o foi ligado.");
+    const assunto = String(p.p_subject ?? "").replace(/\s+/g, " ").trim();
+    const texto = String(p.p_text ?? "").replace(/\r/g, "").trim();
+    if (!assunto || assunto.length > 120) throw new Erro("Escreva um assunto de at\xE9 120 letras.");
+    if (!texto || texto.length > 5e3) throw new Erro("Escreva um texto de at\xE9 5.000 letras.");
+    const para = [...new Set((Array.isArray(p.p_emails) ? p.p_emails : []).map(limpaEmail))];
+    if (!para.length || para.length > 40) throw new Erro("Escolha de 1 a 40 pessoas por envio.");
+    const certas = [];
+    for (const e of para) {
+      const a = await um(c.db, "select email, name from acessos where email = ? and active = 1", e);
+      if (!a) throw new Erro(`${e} n\xE3o tem acesso ativo no site.`);
+      certas.push(a);
+    }
+    if (await conta1(c.db, `aviso:${c.eu.email}`, 60) > 20) throw new Erro("Muitos envios seguidos. Espere uma hora.", 429);
+    const r = { enviados: [], falhou: [] };
+    for (const [i, a] of certas.entries()) {
+      if (i) await new Promise((ok) => setTimeout(ok, 600));
+      const nome = (a.name || "").trim().split(" ")[0];
+      const oi = `Ol\xE1${nome ? `, ${nome}` : ""}!`;
+      try {
+        await mandar(c.env, {
+          to: [a.email],
+          reply_to: c.eu.email,
+          subject: assunto,
+          text: `${oi}
+
+${texto}
+
+${SITE}/ferramentas`,
+          html: moldura(escapa(oi), avisoHtml(texto) + botaoEmail(`${SITE}/ferramentas`, "Abrir as ferramentas"))
+        });
+        r.enviados.push(a.email);
+        await anota(c, a.email, `enviou o aviso "${assunto}"`).run();
+      } catch {
+        r.falhou.push(a.email);
+      }
+    }
+    return r;
   },
   // Traz o que estava no Supabase. Pode rodar de novo: nunca troca um dado mais novo por um mais velho.
   support_import: async (c, p) => {
