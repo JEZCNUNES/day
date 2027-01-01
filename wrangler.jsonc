@@ -1,0 +1,16 @@
+// Configuração da Cloudflare: o site (esta pasta), o servidor (/api) e o banco.
+{
+  "name": "day-costa",
+  "main": "servidor/worker.js",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "day-costa", "database_id": "b4798775-741a-484e-a7ed-7ca82a05863f" }],
+  "vars": { "REMETENTE": "Day Costa <acesso@daylenecosta.com>" }
+}
